@@ -139,3 +139,12 @@ jobs:
             dist/linux-agent-x64/harness-monitor-agent-x64
             dist/linux-agent-arm64/harness-monitor-agent-arm64
             dist/macos-universal/HarnessMonitor-universal.dmg
+
+      - name: Keep only the last 5 releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[5:][] | .tagName' \
+            | xargs -r -I{} gh release delete {} --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
